@@ -1,0 +1,47 @@
+# BBK9288S SDK
+
+9288S 原版下载应用接口的私有整理版，提供固定版本的 Windows 原生 ABI LLVM、freestanding CRT、GUI/文件系统/ROS33 接口封装、D300 打包校验与最小示例。当前版本 **v0.1.0-alpha.1**。
+
+## 快速开始
+
+从本仓库 [Releases](../../releases) 下载 SDK 源码包和 `Hello9288S.exe`；这是设备上的 **D300 下载应用**，不是 Windows 程序。原版 9288S 可按现有下载应用的安装方式放入 `A:\娱乐\Hello9288S.exe`，在“娱乐”中启动，显示提示框，确认后返回。此安装与界面流程尚待完整模拟器/真机验收；听说王 600 的分类和标记不同，不能仅凭此示例声称兼容。
+
+Windows 开发环境需要 Python 3.11+、Git、GitHub CLI，且 `gh auth login` 登录账号有本私有仓库读取权限：
+
+```powershell
+git clone https://github.com/HelloClyde/BBK9288S-sdk.git
+cd BBK9288S-sdk
+python tools/bootstrap.py
+python tools/build.py
+python tools/verify_qemu.py
+```
+
+输出 `build/hello/Hello9288S.exe`、ELF、raw 与 JSON 报告。编译自己的 `App_Main`：
+
+```powershell
+python tools/build.py --source path/to/main.c --output build/my-app --title "My app"
+```
+
+源码 `#include "9288s_sdk.h"`，接口示例见 `examples/hello/main.c`。`--toolchain` 或 `BBK9288S_TOOLCHAIN` 指向含 `bin` 和 `manifest.json` 的工具链根目录。离线准备好依赖 ZIP 后可用 `python tools/bootstrap.py --from-dir path/to/downloads`，仍逐项校验 SHA-256。
+
+## 截图与验证范围
+
+本 SDK 示例目前完成编译、D300 结构/图标/原始 payload 校验，以及 **无固件、无 NAND 的原生 C33 CPU/ABI 组件执行**。测试检查入口地址、BSS 初始化、服务表、R6–R9 参数、R4 返回值与 CRT 返回。MessageBox 使用模拟服务入口；**没有 GUI 渲染截图或完整应用启动验收，也没有真机验收**。不会以其他应用截图代替本例截图。
+
+## 依赖与 ABI
+
+- 目标：BBK 9288S，S1C33，固定应用地址 `0x02700000`，text 地址 `0x02701800`，完整装载范围最大 1 MiB。
+- 编译器：`autch/llvm-s1c33` 提交 `f6e7f2d31f56b80e74f116f96f6fac5ffb126cf7`，叠加 `toolchain/9288-gnu33-abi.patch`；传参 R6–R9，返回 R4，保留 R15。上游默认 ABI 与此不同，不能直接替换编译器。
+- 工具链和 QEMU 固定在 `dependencies.lock.json`，从**本仓库**私有 `build-deps-20261130` Release 下载。二进制具有 SHA-256 锁定，尚未证明从 LLVM/QEMU 源码构建的逐字节可复现性。
+- `vendor/Down_Include`、原始 CRT 与例程来自用户本地原版 `app_env_9288s` 包；原样保存。现代构建会生成仅修正 include 反斜杠的副本。
+- `include/9288s_sdk.h`、CRT 和 D300 校验衍生自 [BBK9288S-600-BBasic](https://github.com/HelloClyde/BBK9288S-600-BBasic/tree/85390b4e0e1336f876f292a3045b21d08440b732)，固定提交如链接所示，Apache-2.0。
+- `vendor/apmk/Apmk.exe` 是原版 Windows 打包器；此 SDK 的完整构建仅验证 Windows。原始包缺失的 `gnu_lib` 没有补造；现代入口采用 freestanding 构建，未承诺完整 hosted libc、浮点及编译器辅助函数支持。
+- QEMU 只用于开发测试；设备运行下载应用不需要 PC 工具链。
+
+## 与新内核的关系
+
+[BBK9288S-kernel](https://github.com/HelloClyde/BBK9288S-kernel) 提供听说王 600 适配实验内核。其补丁采用固定地址，独立重建，不依赖将本 SDK 头文件链接进固件。这里发布的是应用开发 SDK，内核文件不随 SDK 源码包分发。
+
+## 感谢与来源
+
+感谢 BBK、SEIKO EPSON 原版接口作者，autch 的 S1C33 LLVM 工作、QEMU 项目，以及 HelloClyde 的 9288S 模拟器、BBasic 适配与原生 ABI 研究。第三方权利和范围见 [NOTICE.md](NOTICE.md)，原始文件保留其版权声明。仓库目前保持私有。
