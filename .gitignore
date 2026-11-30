@@ -7,3 +7,5 @@ __pycache__/
 *.img
 *.log
 inputs/
+!vendor/original/build/
+!vendor/original/build/*.lds

@@ -45,3 +45,7 @@ python tools/build.py --source path/to/main.c --output build/my-app --title "My 
 ## 感谢与来源
 
 感谢 BBK、SEIKO EPSON 原版接口作者，autch 的 S1C33 LLVM 工作、QEMU 项目，以及 HelloClyde 的 9288S 模拟器、BBasic 适配与原生 ABI 研究。第三方权利和范围见 [NOTICE.md](NOTICE.md)，原始文件保留其版权声明。仓库目前保持私有。
+
+## CI 发布方式
+
+main/PR 运行只读构建与组件验证；版本标签在同一 runner 中构建、测试、打包并直接上传本次 Release。账号 Actions 临时产物存储已满，因此不使用 upload-artifact，也不删除其他项目的产物。Release 发布权限仅授予标签任务，普通构建保持只读。
