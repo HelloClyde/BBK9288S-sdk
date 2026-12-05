@@ -24,6 +24,10 @@ python tools/build.py --source path/to/main.c --output build/my-app --title "My 
 
 源码 `#include "9288s_sdk.h"`，接口示例见 `examples/hello/main.c`。`--toolchain` 或 `BBK9288S_TOOLCHAIN` 指向含 `bin` 和 `manifest.json` 的工具链根目录。离线准备好依赖 ZIP 后可用 `python tools/bootstrap.py --from-dir path/to/downloads`，仍逐项校验 SHA-256。
 
+## 开发技能
+
+[9288S 应用开发技能](skills/bbk9288s-app-development/SKILL.md) 汇总了 Game Boy 模拟器开发中的真机经验。后续开发 D300 应用时，从该入口查阅系统文件选择、显示与调度、PCM 播放及真机验证的做法。
+
 ## 截图与验证范围
 
 本 SDK 示例目前完成编译、D300 结构/图标/原始 payload 校验，以及 **无固件、无 NAND 的原生 C33 CPU/ABI 组件执行**。测试检查入口地址、BSS 初始化、服务表、R6–R9 参数、R4 返回值与 CRT 返回。MessageBox 使用模拟服务入口；**没有 GUI 渲染截图或完整应用启动验收，也没有真机验收**。不会以其他应用截图代替本例截图。
