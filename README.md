@@ -28,6 +28,21 @@ python tools/build.py --source path/to/main.c --output build/my-app --title "My 
 
 [9288S 应用开发技能](skills/bbk9288s-app-development/SKILL.md) 汇总了 Game Boy 模拟器开发中的真机经验。后续开发 D300 应用时，从该入口查阅系统文件选择、显示与调度、PCM 播放及真机验证的做法。
 
+## PCM 播放与实体键
+
+`main` 上的 SDK 会在 CRT 启动时绑定原厂音频服务表。`9288s_pcm.h` 提供 8 kHz、16 位单声道 PCM 播放，优先走固件混音回调，也支持按块调用 `AudioWrite`。`9288s_keys.h` 提供四个方向键、确定和退出的按下位掩码，同一份掩码可以包含多个键。
+
+两项功能可以直接使用 SDK 的构建命令。示例中按住确定发声，同时按右键切换到高音，按退出关闭。 [PCM 与组合键示例](examples/pcm-keys/main.c)
+
+```powershell
+python tools/build.py --source examples/pcm-keys/main.c --output build/pcm-keys --title "PCM + Keys"
+```
+
+- 音频应用先零初始化一个 `bb9288_pcm_t`，用 `bb9288_pcm_write` 提交样本并检查实际写入数，再在同一任务中调用 `bb9288_pcm_service`。预缓冲参数以样本计，时钟周期参数是一块 200 个样本所占的 25 ms。`bb9288_pcm_stop` 成功后即可重用或释放缓冲。
+- 在应用焦点窗口启用键盘后调用 `bb9288_keys_init`。初始化成功时，每隔几毫秒调用 `bb9288_keys_poll`，用位运算检查所需按键。重新拿到焦点时调用 `bb9288_keys_reset`，让关闭菜单时仍按着的键先松开再进入游戏。固件签名不匹配时使用应用的普通键盘消息。
+
+`python tools/verify_qemu.py` 覆盖音频服务表绑定、PCM 回调、欠供补静音、部分写入、关闭重试和逐键消抖。 [显示、计时和音频](skills/bbk9288s-app-development/references/realtime.md#pcm-播放) · [实体组合键](skills/bbk9288s-app-development/references/firmware-and-device.md#实体组合键)
+
 ## 截图与验证范围
 
 本 SDK 示例目前完成编译、D300 结构/图标/原始 payload 校验，以及 **无固件、无 NAND 的原生 C33 CPU/ABI 组件执行**。测试检查入口地址、BSS 初始化、服务表、R6–R9 参数、R4 返回值与 CRT 返回。MessageBox 使用模拟服务入口；**没有 GUI 渲染截图或完整应用启动验收，也没有真机验收**。不会以其他应用截图代替本例截图。

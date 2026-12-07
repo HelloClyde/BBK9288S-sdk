@@ -13,6 +13,8 @@ def main():
     p.add_argument('--toolchain',type=Path,default=Path(os.environ.get('BBK9288S_TOOLCHAIN',ROOT/'.deps/toolchain')))
     p.add_argument('--output',type=Path,default=ROOT/'build/hello')
     p.add_argument('--title',default='Hello 9288S')
+    p.add_argument('--icon',type=Path,help='native 528-byte Apmk icon')
+    p.add_argument('--include',type=Path,action='append',default=[],help='additional application include directory')
     a=p.parse_args();tc=a.toolchain/'bin';out=a.output.resolve();out.mkdir(parents=True,exist_ok=True)
     manifest=json.loads((a.toolchain/'manifest.json').read_text())
     if manifest['abi']!='9288-gnu33-r6-r9-return-r4-reserved-r15':
@@ -26,11 +28,18 @@ def main():
         raw=re.sub(rb'(?m)^(\s*#\s*include\s*[<"])([^>"\r\n]+)',lambda m:m[1]+m[2].replace(b'\\',b'/'),raw)
         dest.write_bytes(raw)
     flags=['--target=s1c33-none-elf','-O2','-ffreestanding','-fno-builtin','-fno-stack-protector','-fno-common','-DDL_DOWN=1','-Wno-invalid-source-encoding','-I'+str(ROOT/'include'),'-I'+str(inc)]
+    application_flags=flags+['-I'+str(path.resolve()) for path in a.include]
+    app_sources=[ROOT/'runtime/9288s_crt.c',a.source.resolve()]
+    optional_sources=[ROOT/'runtime/9288s_pcm.c',ROOT/'runtime/9288s_keys.c']
     objects=[]
-    for i,src in enumerate([ROOT/'runtime/9288s_crt.c',a.source.resolve()]):
-        obj=out/f'{i}.o';run([tc/'clang.exe',*flags,'-c',src,'-o',obj]);objects.append(obj)
+    for i,src in enumerate(app_sources+optional_sources):
+        src_flags=application_flags if src==app_sources[1] else flags
+        obj=out/f'{i}.o';run([tc/'clang.exe',*src_flags,'-c',src,'-o',obj]);objects.append(obj)
     elf=out/'hello.elf';raw=out/'hello.bin'
-    run([tc/'ld.lld.exe','-T',ROOT/'runtime/application.ld',*objects,'-o',elf])
+    # Pull optional runtime objects only when the application calls them.
+    app_count=len(app_sources)
+    run([tc/'ld.lld.exe','-T',ROOT/'runtime/application.ld',*objects[:app_count],
+         '--start-lib',*objects[app_count:],'--end-lib','-o',elf])
     run([tc/'llvm-objcopy.exe','-O','binary',elf,raw])
     syms={}
     for line in subprocess.check_output([str(tc/'llvm-readelf.exe'),'--symbols',str(elf)],text=True).splitlines():
@@ -41,7 +50,7 @@ def main():
     assert len(data)==syms['__payload_end__']-0x02700000
     assert syms['__bss_end__']<syms['__payload_end__']<=0x02800000
     assert 0<len(data)<=0x100000 and len(data)%4==0
-    icon=ROOT/'vendor/apmk/ico.bin';validate_apmk_icon(icon)
+    icon=a.icon or ROOT/'vendor/apmk/ico.bin';validate_apmk_icon(icon)
     with tempfile.TemporaryDirectory(prefix='bbk9288s-apmk-') as d:
         stage=Path(d);shutil.copyfile(ROOT/'vendor/apmk/Apmk.exe',stage/'Apmk.exe')
         shutil.copyfile(raw,stage/'down.bin');shutil.copyfile(icon,stage/'ico.bin')

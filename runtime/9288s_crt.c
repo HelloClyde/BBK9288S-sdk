@@ -18,6 +18,7 @@ typedef struct bb9288_general_table {
 T_GUI_RelocationTable *tpDL_GUITable;
 T_FS_RelocationTable *tpDL_FSTable;
 T_ROS33_RelocationTable *tpDL_ROS33Table;
+T_Audio_RelocationTable *tpDL_AudioTable;
 bb9288_crtl_relocation_table_t *tpDL_CRTLTable;
 
 extern unsigned char __bss_start__[];
@@ -48,6 +49,7 @@ long DL_AppMain(long argument) {
     tpDL_ROS33Table = (T_ROS33_RelocationTable *)services->ros33;
     tpDL_GUITable = (T_GUI_RelocationTable *)services->gui;
     tpDL_FSTable = (T_FS_RelocationTable *)services->filesystem;
+    tpDL_AudioTable = (T_Audio_RelocationTable *)services->audio;
     tpDL_CRTLTable = (bb9288_crtl_relocation_table_t *)services->crtl;
     return (long)App_Main();
 }

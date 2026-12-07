@@ -9,7 +9,8 @@ description: 使用 BBK9288S SDK 构建、调试和优化步步高 9288S 的 D30
 
 ## 开发与排查
 
-- 检查实际设备键标、触屏按钮和固件事件。9288S 的「确定」和「退出」分别对应 Enter 和 Escape 扫描码。应用内的用途由功能决定，操作说明使用机身键标和屏幕显示的按钮名。
+- 检查设备键标、触屏按钮和固件事件。9288S 的「确定」和「退出」分别对应 Enter 和 Escape。需要持续方向键和组合键时，使用 SDK 的 [实体组合键接口](references/firmware-and-device.md#实体组合键)。操作说明使用设备键标。
+- 播放应用生成的 PCM 时，参考 SDK 的 [播放接口和缓冲策略](references/realtime.md#pcm-播放) 及 [可构建示例](../../examples/pcm-keys/main.c)。
 - 需要打开文件时，优先取用项目已有的系统 `FileDialog` 封装。直接接管显存或隐藏系统栏的应用，按 [系统界面和真机验证](references/firmware-and-device.md) 处理输入释放、LCD 模式、状态栏和焦点交接。
 - 遇到卡顿时，先在同一场景、相同输入下分段测量逻辑更新、绘制、送屏、消息等待和声音开销。根据热点采用 [显示、计时和音频](references/realtime.md) 中的做法。缓存图块、扫描线或界面像素时，为影响结果的每项状态建立失效条件。
 - 遇到 `application exceeds loader limit` 时检查链接映像。SDK 的固定装载区是 1 MiB，代码、只读数据、初始化数据和 BSS 均计入。大型缓存或素材可按需申请或分段加载，并测试分配失败路径。固件装载约束见 [链接脚本](../../runtime/application.ld)。

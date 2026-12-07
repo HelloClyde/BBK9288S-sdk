@@ -21,6 +21,8 @@
 #include "RT_table/RT_GUI.h"
 #include "RT_table/rt_fs16.h"
 #include "RT_table/RT_OS.h"
+#include "Audio.h"
+#include "RT_table/RT_Audio.h"
 
 typedef struct bb9288_crtl_relocation_table {
     T_VOID *(*CRTL_malloc)(unsigned int size);
@@ -34,6 +36,7 @@ typedef struct bb9288_crtl_relocation_table {
 extern T_GUI_RelocationTable *tpDL_GUITable;
 extern T_FS_RelocationTable *tpDL_FSTable;
 extern T_ROS33_RelocationTable *tpDL_ROS33Table;
+extern T_Audio_RelocationTable *tpDL_AudioTable;
 extern bb9288_crtl_relocation_table_t *tpDL_CRTLTable;
 
 typedef T_WORD bb9288_word_t;
